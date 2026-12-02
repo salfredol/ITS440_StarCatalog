@@ -1,0 +1,29 @@
+using Microsoft.Maui.Controls;
+
+namespace StarCatalog.Pages;
+
+public class MainTabbedPage : TabbedPage
+{
+    public MainTabbedPage()
+    {
+        Children.Add(new NavigationPage(new CatalogPage())
+        {
+            Title = "Catalog"
+        });
+
+        Children.Add(new NavigationPage(new ComparisonPage())
+        {
+            Title = "Compare"
+        });
+
+        Children.Add(new NavigationPage(new ConstellationPage())
+        {
+            Title = "Constellations"
+        });
+
+        Children.Add(new NavigationPage(new AstronomicalForecastPage())
+        {
+            Title = "Forecast"
+        });
+    }
+}
