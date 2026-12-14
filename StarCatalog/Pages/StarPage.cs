@@ -1,6 +1,7 @@
 using Microsoft.Maui.Controls;
 using StarCatalog.Data;
 using StarCatalog.Models;
+using StarCatalog.Services;
 
 namespace StarCatalog.Pages;
 
@@ -27,6 +28,14 @@ public class StarPage : ContentPage
                 Children =
                 {
                     PageHelpers.MakeHeading(star.Name),
+
+                    new Image
+                    {
+                        Source = ImageHelper.GetStarImage(star),
+                        HeightRequest = 220,
+                        Aspect = Aspect.AspectFit
+                    },
+
                     PageHelpers.MakeLabel($"Distance from Earth: {star.DistanceLy:0.##} light-years"),
                     PageHelpers.MakeLabel("Type: " + star.Type),
                     PageHelpers.MakeLabel("Spectral class: " + star.SpectralClass),

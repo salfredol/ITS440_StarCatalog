@@ -13,4 +13,5 @@ public class Star
     public string Type { get; set; } = string.Empty;
     public string SpectralClass { get; set; } = string.Empty;
     public string Details { get; set; } = string.Empty;
+    [MaxLength(100)] public string ImageName { get; set; }
 }

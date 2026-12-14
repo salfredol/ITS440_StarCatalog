@@ -1,6 +1,7 @@
 using Microsoft.Maui.Controls;
 using StarCatalog.Data;
 using StarCatalog.Models;
+using StarCatalog.Services;
 
 namespace StarCatalog.Pages;
 
@@ -9,6 +10,7 @@ public class PlanetPage : ContentPage
     private readonly Planet planet;
     private readonly VerticalStackLayout moonsList;
 
+
     public PlanetPage(Planet selectedPlanet)
     {
         planet = selectedPlanet;
@@ -16,24 +18,60 @@ public class PlanetPage : ContentPage
 
         moonsList = new VerticalStackLayout { Spacing = 6 };
 
+        VerticalStackLayout pageLayout = new VerticalStackLayout
+        {
+            Padding = 16,
+            Spacing = 10
+        };
+
+        pageLayout.Children.Add(PageHelpers.MakeHeading(planet.Name));
+
+        // Display image if one is available.
+        pageLayout.Children.Add(new Image
+        {
+            Source = ImageHelper.GetPlanetImage(planet),
+            HeightRequest = 220,
+            Aspect = Aspect.AspectFit
+        });
+
+        pageLayout.Children.Add(PageHelpers.MakeLabel("Type: " + planet.Type));
+
+        pageLayout.Children.Add(
+            PageHelpers.MakeLabel(
+                $"Distance from star: {planet.DistanceFromStarAU:0.##} AU"));
+
+        // Display optional attributes.
+        if (planet.Mass.HasValue)
+        {
+            pageLayout.Children.Add(
+                PageHelpers.MakeLabel(
+                    $"Mass: {planet.Mass.Value:0.##} Earth masses"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(planet.Atmosphere))
+        {
+            pageLayout.Children.Add(
+                PageHelpers.MakeLabel("Atmosphere: " + planet.Atmosphere));
+        }
+
+        if (planet.NumberOfMoons.HasValue)
+        {
+            pageLayout.Children.Add(
+                PageHelpers.MakeLabel(
+                    $"Number of moons: {planet.NumberOfMoons.Value}"));
+        }
+
+        pageLayout.Children.Add(PageHelpers.MakeLabel(planet.Details));
+
+        pageLayout.Children.Add(PageHelpers.MakeHeading("Moons"));
+        pageLayout.Children.Add(moonsList);
+
         Content = new ScrollView
         {
-            Content = new VerticalStackLayout
-            {
-                Padding = 16,
-                Spacing = 10,
-                Children =
-                {
-                    PageHelpers.MakeHeading(planet.Name),
-                    PageHelpers.MakeLabel("Type: " + planet.Type),
-                    PageHelpers.MakeLabel($"Distance from star: {planet.DistanceFromStarAU:0.##} AU"),
-                    PageHelpers.MakeLabel(planet.Details),
-                    PageHelpers.MakeHeading("Moons"),
-                    moonsList
-                }
-            }
+            Content = pageLayout
         };
     }
+
 
     protected override async void OnAppearing()
     {
