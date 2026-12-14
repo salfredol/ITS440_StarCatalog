@@ -1,4 +1,3 @@
-
 using SQLite;
 using StarCatalog.Models;
 
@@ -1200,6 +1199,10 @@ public class DatabaseService
         return database.Table<Star>()
             .OrderBy(s => s.Name)
             .ToListAsync();
+    }
+    public async Task<List<Planet>> GetAllPlanetsAsync()
+    {
+        return await database.Table<Planet>().ToListAsync();
     }
 
     public Task<List<AstroObject>> GetAstroObjectsAsync()

@@ -45,6 +45,7 @@ public class AstronomicalForecastPage : ContentPage
             Spacing = 8
         };
 
+
         Content = new ScrollView
         {
             Content = new VerticalStackLayout
@@ -55,7 +56,9 @@ public class AstronomicalForecastPage : ContentPage
                 {
                     PageHelpers.MakeHeading("Astronomical Forecast"),
 
-                    PageHelpers.MakeLabel("Enter your location coordinates."),
+                    PageHelpers.MakeLabel("Enter your location coordinates in the fields below.\n" +
+                                          "Note: you can right click anywhere in Google Maps " +
+                                          "to copy any desired set of coordinates to your clipboard."),
 
                     latitudeEntry,
                     longitudeEntry,

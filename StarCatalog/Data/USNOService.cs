@@ -1,5 +1,4 @@
-﻿
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using StarCatalog.Models;
 
@@ -42,7 +41,7 @@ public class USNOService
         DailyAstronomy astronomy = new DailyAstronomy
         {
             MoonPhase = data.GetProperty("curphase").GetString() ?? "",
-            Illumination = data.GetProperty("fracillum").GetDouble() * 100
+            Illumination = ReadIllumination(data.GetProperty("fracillum"))
         };
 
         if (data.TryGetProperty("closestphase", out JsonElement closest))
@@ -103,9 +102,9 @@ public class USNOService
         {
             string name = item.GetProperty("phase").GetString() ?? "";
 
-            int year = item.GetProperty("year").GetInt32();
-            int month = item.GetProperty("month").GetInt32();
-            int day = item.GetProperty("day").GetInt32();
+            int year = ReadInteger(item.GetProperty("year"));
+            int month = ReadInteger(item.GetProperty("month"));
+            int day = ReadInteger(item.GetProperty("day"));
 
             string time = item.GetProperty("time").GetString() ?? "00:00";
 
@@ -153,9 +152,9 @@ public class USNOService
         {
             string name = item.GetProperty("phenom").GetString() ?? "";
 
-            int eventYear = item.GetProperty("year").GetInt32();
-            int month = item.GetProperty("month").GetInt32();
-            int day = item.GetProperty("day").GetInt32();
+            int eventYear = ReadInteger(item.GetProperty("year"));
+            int month = ReadInteger(item.GetProperty("month"));
+            int day = ReadInteger(item.GetProperty("day"));
 
             string time = item.GetProperty("time").GetString() ?? "00:00";
 
@@ -177,11 +176,47 @@ public class USNOService
         return events;
     }
 
+    private int ReadInteger(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Number)
+            return element.GetInt32();
+
+        if (element.ValueKind == JsonValueKind.String &&
+            int.TryParse(
+                element.GetString(),
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out int result))
+            return result;
+
+        throw new Exception("Unable to read an integer value from the API.");
+    }
+
     private void CheckForError(JsonElement root)
     {
         if (root.TryGetProperty("error", out JsonElement error))
         {
             throw new Exception(error.ToString());
         }
+    }
+    private double ReadIllumination(JsonElement element)
+    {
+        string value = element.ToString().Trim();
+
+        if (value.EndsWith("%"))
+        {
+            value = value.Substring(0, value.Length - 1);
+        }
+
+        if (double.TryParse(
+            value,
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out double result))
+        {
+            return result;
+        }
+
+        throw new Exception("Unable to read Moon illumination: " + element);
     }
 }
