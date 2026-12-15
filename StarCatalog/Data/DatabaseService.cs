@@ -29,6 +29,17 @@ public class DatabaseService
         await database.CreateTableAsync<Constellation>();
         await database.CreateTableAsync<ConstellationStar>();
         await database.CreateTableAsync<SeedInfo>();
+        await database.CreateTableAsync<UserAccount>();
+
+        // Default seeded user
+        if (await database.Table<UserAccount>().CountAsync() == 0)
+        {
+            await database.InsertAsync(new UserAccount
+            {
+                Username = "admin",
+                Password = "Password123!"
+            });
+        }
 
         // Add new columns to existing tables if necessary.
         await EnsureColumnAsync("Planet", "Mass", "REAL");
@@ -1282,6 +1293,71 @@ public class DatabaseService
             items.Add(new CatalogItem { AstroObject = astroObject });
 
         return items.OrderBy(item => item.Name).ToList();
+    }
+
+    //================================================================
+    //                         USER OPERATIONS 
+    //================================================================
+
+    //Ensure Username and Password match an existing user
+    public async Task<UserAccount?> ValidateUserAsync(string username, string password)
+    {
+        await InitializeAsync();
+        return await database.Table<UserAccount>()
+            .Where(u => u.Username == username && u.Password == password)
+            .FirstOrDefaultAsync();
+    }
+
+    //Registering new user accounts
+    public async Task<bool> RegisterUserAsync(string username, string password, string displayName)
+    {
+        await InitializeAsync();
+        UserAccount? existing = await database.Table<UserAccount>()
+            .Where(u => u.Username == username)
+            .FirstOrDefaultAsync();
+
+        if (existing != null)
+            return false;
+
+        await database.InsertAsync(new UserAccount
+        {
+            Username = username,
+            Password = password,
+            DisplayName = string.IsNullOrWhiteSpace(displayName) ? username : displayName
+        });
+
+        return true;
+    }
+
+    //Retrieve users
+    public async Task<List<UserAccount>> GetAllUsersAsync()
+    {
+        await InitializeAsync();
+        return await database.Table<UserAccount>()
+            .OrderBy(u => u.Username)
+            .ToListAsync();
+    }
+
+    // Update User Password
+    public async Task UpdateUserPasswordAsync(int userId, string newPassword)
+    {
+        await InitializeAsync();
+        UserAccount? user = await database.Table<UserAccount>()
+            .Where(u => u.UserId == userId)
+            .FirstOrDefaultAsync();
+
+        if (user != null)
+        {
+            user.Password = newPassword;
+            await database.UpdateAsync(user);
+        }
+    }
+
+    //Delete User
+    public async Task DeleteUserAsync(int userId)
+    {
+        await InitializeAsync();
+        await database.DeleteAsync<UserAccount>(userId);
     }
 }
 

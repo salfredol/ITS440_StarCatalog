@@ -25,5 +25,10 @@ public class MainTabbedPage : TabbedPage
         {
             Title = "Forecast"
         });
+
+        Children.Add(new NavigationPage(new AccountPage())
+        {
+            Title = "Account"
+        });
     }
 }
