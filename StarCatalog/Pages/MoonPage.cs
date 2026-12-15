@@ -1,5 +1,6 @@
 
 using Microsoft.Maui.Controls;
+using StarCatalog.Data;
 using StarCatalog.Models;
 using StarCatalog.Services;
 
@@ -74,6 +75,24 @@ public class MoonPage : ContentPage
 
         pageLayout.Children.Add(PageHelpers.MakeLabel(moon.Details));
 
+        Button deleteButton = new Button
+        {
+            Text = "Delete Moon",
+            BackgroundColor = Colors.DarkRed,
+            TextColor = Colors.White,
+            Margin = new Thickness(0, 12, 0, 0)
+        };
+        deleteButton.Clicked += async (_, _) =>
+        {
+            if (!await DisplayAlertAsync("Delete Moon", $"Delete '{moon.Name}'?", "Delete", "Cancel"))
+                return;
+
+            await DatabaseService.Instance.DeleteMoonAsync(moon);
+            await Navigation.PopAsync();
+        };
+        pageLayout.Children.Add(deleteButton);
+
+        Content = new ScrollView
         if (allowEditing)
         {
             Button editButton = PageHelpers.MakeButton("Edit Moon");

@@ -23,6 +23,17 @@ public class StarPage : ContentPage
         relatedStars = new VerticalStackLayout { Spacing = 6 };
         planetsList = new VerticalStackLayout { Spacing = 6 };
 
+        Button deleteButton = new Button
+        {
+            Text = "Delete Star",
+            BackgroundColor = Colors.DarkRed,
+            TextColor = Colors.White,
+            HorizontalOptions = LayoutOptions.Start,
+            Margin = new Thickness(0, 12, 0, 0)
+        };
+        deleteButton.Clicked += DeleteButton_Clicked;
+
+        Content = new ScrollView
         VerticalStackLayout layout = new VerticalStackLayout
         {
             Padding = 16,
@@ -64,6 +75,18 @@ public class StarPage : ContentPage
                 await Navigation.PushAsync(new EditStarPage(star));
             };
 
+                    PageHelpers.MakeLabel($"Distance from Earth: {star.DistanceLy:0.##} light-years"),
+                    PageHelpers.MakeLabel("Type: " + star.Type),
+                    PageHelpers.MakeLabel("Spectral class: " + star.SpectralClass),
+                    PageHelpers.MakeLabel("System ID: " + star.SystemId),
+                    PageHelpers.MakeLabel(star.Details),
+                    PageHelpers.MakeHeading("Other stars in this system"),
+                    relatedStars,
+                    PageHelpers.MakeHeading("Orbiting planets"),
+                    planetsList,
+                    deleteButton
+                }
+            }
             layout.Children.Add(editButton);
         }
 
@@ -121,5 +144,20 @@ public class StarPage : ContentPage
         if (planets.Count == 0)
             planetsList.Children.Add(
                 PageHelpers.MakeLabel("No planets listed."));
+    }
+
+    private async void DeleteButton_Clicked(object? sender, EventArgs e)
+    {
+        bool confirm = await DisplayAlertAsync(
+            "Delete Star",
+            $"Are you sure you want to permanently delete '{star.Name}' and any orbiting planets/moons?",
+            "Delete",
+            "Cancel");
+
+        if (!confirm)
+            return;
+
+        await DatabaseService.Instance.DeleteStarAsync(star);
+        await Navigation.PopAsync();
     }
 }

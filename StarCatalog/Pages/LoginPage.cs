@@ -20,15 +20,13 @@ namespace StarCatalog.Pages
 
             usernameEntry = new Entry
             {
-                Placeholder = "Username (min 3 characters)",
-                Text = "admin"
+                Placeholder = "Username (min 3 characters)"
             };
 
             passwordEntry = new Entry
             {
                 Placeholder = "Password (min 6 characters)",
                 IsPassword = true,
-                Text = "Password123!"
             };
 
             displayNameEntry = new Entry
