@@ -19,6 +19,16 @@ public class StarPage : ContentPage
         relatedStars = new VerticalStackLayout { Spacing = 6 };
         planetsList = new VerticalStackLayout { Spacing = 6 };
 
+        Button deleteButton = new Button
+        {
+            Text = "Delete Star",
+            BackgroundColor = Colors.DarkRed,
+            TextColor = Colors.White,
+            HorizontalOptions = LayoutOptions.Start,
+            Margin = new Thickness(0, 12, 0, 0)
+        };
+        deleteButton.Clicked += DeleteButton_Clicked;
+
         Content = new ScrollView
         {
             Content = new VerticalStackLayout
@@ -45,7 +55,8 @@ public class StarPage : ContentPage
                     PageHelpers.MakeHeading("Other stars in this system"),
                     relatedStars,
                     PageHelpers.MakeHeading("Orbiting planets"),
-                    planetsList
+                    planetsList,
+                    deleteButton
                 }
             }
         };
@@ -90,5 +101,20 @@ public class StarPage : ContentPage
 
         if (planets.Count == 0)
             planetsList.Children.Add(PageHelpers.MakeLabel("No planets listed."));
+    }
+
+    private async void DeleteButton_Clicked(object? sender, EventArgs e)
+    {
+        bool confirm = await DisplayAlertAsync(
+            "Delete Star",
+            $"Are you sure you want to permanently delete '{star.Name}' and any orbiting planets/moons?",
+            "Delete",
+            "Cancel");
+
+        if (!confirm)
+            return;
+
+        await DatabaseService.Instance.DeleteStarAsync(star);
+        await Navigation.PopAsync();
     }
 }

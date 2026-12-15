@@ -1392,6 +1392,58 @@ public class DatabaseService
         await InitializeAsync();
         await database.DeleteAsync<UserAccount>(userId);
     }
+
+    //================================================================
+    //                         DELETE OPERATIONS 
+    //================================================================
+
+    public async Task DeleteStarAsync(Star star)
+    {
+        await InitializeAsync();
+
+        //Remove constellation membership
+        List<ConstellationStar> links = await database.Table<ConstellationStar>()
+            .Where(cs => cs.StarId == star.StarId)
+            .ToListAsync();
+
+        foreach (ConstellationStar link in links)
+            await database.DeleteAsync(link);
+
+        //Remove orbiting planets and their moons
+        List<Planet> planets = await GetPlanetsForStarAsync(star.StarId);
+        foreach (Planet planet in planets)
+            await DeletePlanetAsync(planet);
+
+        //Delete the star itself
+        await database.DeleteAsync(star);
+    }
+
+    public async Task DeletePlanetAsync(Planet planet)
+    {
+        await InitializeAsync();
+
+        //Delete moons tied to planets
+        List<Moon> moons = await GetMoonsForPlanetAsync(planet.PlanetId);
+        foreach (Moon moon in moons)
+            await database.DeleteAsync(moon);
+
+        await database.DeleteAsync(planet);
+    }
+
+    //Delete singular moon
+    public async Task DeleteMoonAsync(Moon moon)
+    {
+        await InitializeAsync();
+        await database.DeleteAsync(moon);
+    }
+
+    //Delete AstroObject
+    public async Task DeleteAstroObjectAsync(AstroObject astroObject)
+    {
+        await InitializeAsync();
+        await database.DeleteAsync(astroObject);
+    }
+
 }
 
 [Table("SeedInfo")]
