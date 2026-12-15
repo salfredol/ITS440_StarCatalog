@@ -23,17 +23,6 @@ public class StarPage : ContentPage
         relatedStars = new VerticalStackLayout { Spacing = 6 };
         planetsList = new VerticalStackLayout { Spacing = 6 };
 
-        Button deleteButton = new Button
-        {
-            Text = "Delete Star",
-            BackgroundColor = Colors.DarkRed,
-            TextColor = Colors.White,
-            HorizontalOptions = LayoutOptions.Start,
-            Margin = new Thickness(0, 12, 0, 0)
-        };
-        deleteButton.Clicked += DeleteButton_Clicked;
-
-        Content = new ScrollView
         VerticalStackLayout layout = new VerticalStackLayout
         {
             Padding = 16,
@@ -75,20 +64,20 @@ public class StarPage : ContentPage
                 await Navigation.PushAsync(new EditStarPage(star));
             };
 
-                    PageHelpers.MakeLabel($"Distance from Earth: {star.DistanceLy:0.##} light-years"),
-                    PageHelpers.MakeLabel("Type: " + star.Type),
-                    PageHelpers.MakeLabel("Spectral class: " + star.SpectralClass),
-                    PageHelpers.MakeLabel("System ID: " + star.SystemId),
-                    PageHelpers.MakeLabel(star.Details),
-                    PageHelpers.MakeHeading("Other stars in this system"),
-                    relatedStars,
-                    PageHelpers.MakeHeading("Orbiting planets"),
-                    planetsList,
-                    deleteButton
-                }
-            }
             layout.Children.Add(editButton);
         }
+
+        Button deleteButton = new Button
+        {
+            Text = "Delete Star",
+            BackgroundColor = Colors.DarkRed,
+            TextColor = Colors.White,
+            HorizontalOptions = LayoutOptions.Start,
+            Margin = new Thickness(0, 12, 0, 0)
+        };
+
+        deleteButton.Clicked += DeleteButton_Clicked;
+        layout.Children.Add(deleteButton);
 
         Content = new ScrollView
         {

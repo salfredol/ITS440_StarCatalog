@@ -12,47 +12,12 @@ public class ObjectPage : ContentPage
     private readonly bool allowEditing;
 
     public ObjectPage(AstroObject selectedObject, bool allowEditing = false)
-    private readonly AstroObject astroObject;
-
-    public ObjectPage(AstroObject astroObject)
     {
         astroObject = selectedObject;
         this.allowEditing = allowEditing;
 
-        this.astroObject = astroObject;
         Title = astroObject.Name;
 
-        Button deleteButton = new Button
-        {
-            Text = "Delete Object",
-            BackgroundColor = Colors.DarkRed,
-            TextColor = Colors.White,
-            HorizontalOptions = LayoutOptions.Start,
-            Margin = new Thickness(0, 12, 0, 0)
-        };
-        deleteButton.Clicked += DeleteButton_Clicked;
-
-        Content = new ScrollView
-        {
-            Content = new VerticalStackLayout
-            {
-                Padding = 16,
-                Spacing = 10,
-                Children =
-                {
-                    PageHelpers.MakeHeading(astroObject.Name),
-                    new Image
-                    {
-                        Source = ImageHelper.GetAstroObjectImage(astroObject),
-                        HeightRequest = 220,
-                        Aspect = Aspect.AspectFit,
-                        HorizontalOptions = LayoutOptions.Start
-                    },
-                    PageHelpers.MakeLabel("Category: " + astroObject.Category),
-                    PageHelpers.MakeLabel($"Distance: {astroObject.DistanceLy:0.##} light-years"),
-                    PageHelpers.MakeLabel(astroObject.Details),
-                    deleteButton
-                }
         BuildPage();
     }
 
@@ -61,27 +26,26 @@ public class ObjectPage : ContentPage
         VerticalStackLayout layout = new VerticalStackLayout
         {
             Padding = 16,
-            Spacing = 10,
-            Children =
-            {
-                PageHelpers.MakeHeading(astroObject.Name),
-
-                new Image
-                {
-                    Source = ImageHelper.GetAstroObjectImage(astroObject),
-                    HeightRequest = 220,
-                    Aspect = Aspect.AspectFit,
-                    HorizontalOptions = LayoutOptions.Start
-                },
-
-                PageHelpers.MakeLabel("Category: " + astroObject.Category),
-
-                PageHelpers.MakeLabel(
-                    $"Distance: {astroObject.DistanceLy:0.##} light-years"),
-
-                PageHelpers.MakeLabel(astroObject.Details)
-            }
+            Spacing = 10
         };
+
+        layout.Children.Add(PageHelpers.MakeHeading(astroObject.Name));
+
+        layout.Children.Add(new Image
+        {
+            Source = ImageHelper.GetAstroObjectImage(astroObject),
+            HeightRequest = 220,
+            Aspect = Aspect.AspectFit,
+            HorizontalOptions = LayoutOptions.Start
+        });
+
+        layout.Children.Add(PageHelpers.MakeLabel(
+            "Category: " + astroObject.Category));
+
+        layout.Children.Add(PageHelpers.MakeLabel(
+            $"Distance: {astroObject.DistanceLy:0.##} light-years"));
+
+        layout.Children.Add(PageHelpers.MakeLabel(astroObject.Details));
 
         if (allowEditing)
         {
@@ -96,7 +60,22 @@ public class ObjectPage : ContentPage
             layout.Children.Add(editButton);
         }
 
-        Content = new ScrollView { Content = layout };
+        Button deleteButton = new Button
+        {
+            Text = "Delete Object",
+            BackgroundColor = Colors.DarkRed,
+            TextColor = Colors.White,
+            HorizontalOptions = LayoutOptions.Start,
+            Margin = new Thickness(0, 12, 0, 0)
+        };
+
+        deleteButton.Clicked += DeleteButton_Clicked;
+        layout.Children.Add(deleteButton);
+
+        Content = new ScrollView
+        {
+            Content = layout
+        };
     }
 
     protected override void OnAppearing()
