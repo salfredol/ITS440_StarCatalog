@@ -30,15 +30,34 @@ public class DatabaseService
         await database.CreateTableAsync<ConstellationStar>();
         await database.CreateTableAsync<SeedInfo>();
         await database.CreateTableAsync<UserAccount>();
+        await database.CreateTableAsync<UserBookmark>();
+        await database.CreateTableAsync<ActivityLog>();
 
-        // Default seeded user
-        if (await database.Table<UserAccount>().CountAsync() == 0)
+        // Add IsAdmin column to existing databases if necessary.
+        await EnsureColumnAsync(
+            "UserAccount",
+            "IsAdmin",
+            "INTEGER NOT NULL DEFAULT 0");
+
+        // Default seeded administrator
+        UserAccount? admin = await database.Table<UserAccount>()
+            .Where(u => u.Username == "admin")
+            .FirstOrDefaultAsync();
+
+        if (admin == null)
         {
             await database.InsertAsync(new UserAccount
             {
                 Username = "admin",
-                Password = "Password123!"
+                Password = "Password123!",
+                DisplayName = "Administrator",
+                IsAdmin = true
             });
+        }
+        else if (!admin.IsAdmin)
+        {
+            admin.IsAdmin = true;
+            await database.UpdateAsync(admin);
         }
 
         // Add new columns to existing tables if necessary.
@@ -147,6 +166,41 @@ public class DatabaseService
     }
 
 
+    // --------------------------------------------------
+    // UPDATE OPERATIONS
+    // --------------------------------------------------
+
+    public async Task UpdateStarAsync(Star star)
+    {
+        await InitializeAsync();
+
+        await database.UpdateAsync(star);
+    }
+
+    public async Task UpdateAstroObjectAsync(AstroObject astroObject)
+    {
+        await InitializeAsync();
+
+        await database.UpdateAsync(astroObject);
+    }
+
+    public async Task UpdatePlanetAsync(Planet planet)
+    {
+        await InitializeAsync();
+        await database.UpdateAsync(planet);
+    }
+
+    public async Task UpdateMoonAsync(Moon moon)
+    {
+        await InitializeAsync();
+        await database.UpdateAsync(moon);
+    }
+
+
+    // --------------------------------------------------
+    // CONSTELLATION MEMBERSHIP
+    // --------------------------------------------------
+
     private async Task AddConstellationMembershipAsync(
         Star star, string constellationName)
     {
@@ -200,6 +254,11 @@ public class DatabaseService
         }
     }
 
+
+    // --------------------------------------------------
+    // SAVE OPERATIONS
+    // --------------------------------------------------
+
     private async Task SavePlanetAsync(Star host, Planet planet)
     {
         planet.StarId = host.StarId;
@@ -252,6 +311,29 @@ public class DatabaseService
             await database.UpdateAsync(astroObject);
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+    // --------------------------------------------------
+    // KEEP AddSampleDataAsync() COLLAPSED, IT IS HUGE
+    // UNLESS EDITING OR ADDING TO THE SAMPLE DB
+    // --------------------------------------------------
+
+
+
+
+
+
+
+
 
     private async Task AddSampleDataAsync()
     {
@@ -1329,6 +1411,34 @@ public class DatabaseService
     }
 
     //================================================================
+    //                         ADD OPERATIONS 
+    //================================================================
+
+    public async Task AddStarAsync(Star star)
+    {
+        await InitializeAsync();
+        await database.InsertAsync(star);
+    }
+
+    public async Task AddAstroObjectAsync(AstroObject astroObject)
+    {
+        await InitializeAsync();
+        await database.InsertAsync(astroObject);
+    }
+
+    public async Task AddPlanetAsync(Planet planet)
+    {
+        await InitializeAsync();
+        await database.InsertAsync(planet);
+    }
+
+    public async Task AddMoonAsync(Moon moon)
+    {
+        await InitializeAsync();
+        await database.InsertAsync(moon);
+    }
+
+    //================================================================
     //                         USER OPERATIONS 
     //================================================================
 
@@ -1392,6 +1502,192 @@ public class DatabaseService
         await InitializeAsync();
         await database.DeleteAsync<UserAccount>(userId);
     }
+
+    // Update a user's administrator status
+    public async Task<bool> UpdateUserAdminStatusAsync(int userId, bool isAdmin)
+    {
+        await InitializeAsync();
+
+        UserAccount? user = await database.Table<UserAccount>()
+            .Where(u => u.UserId == userId)
+            .FirstOrDefaultAsync();
+
+        if (user == null)
+            return false;
+
+        // The permanent admin account cannot be demoted.
+        if (!isAdmin &&
+            user.Username.Equals("admin", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        // Do not allow the last administrator to be demoted.
+        if (!isAdmin)
+        {
+            int adminCount = await database.Table<UserAccount>()
+                .Where(u => u.IsAdmin)
+                .CountAsync();
+
+            if (adminCount <= 1)
+                return false;
+        }
+
+        user.IsAdmin = isAdmin;
+
+        await database.UpdateAsync(user);
+
+        return true;
+    }
+
+    // --------------------------------------------------
+    // BOOKMARKING
+    // --------------------------------------------------
+
+    // Retrieve all bookmarks belonging to one user.
+    public async Task<List<UserBookmark>> GetUserBookmarksAsync(int userId)
+    {
+        await InitializeAsync();
+
+        return await database.Table<UserBookmark>()
+            .Where(b => b.UserId == userId)
+            .ToListAsync();
+    }
+
+    // Retrieve all bookmarks from all users.
+    public async Task<List<UserBookmark>> GetAllBookmarksAsync()
+    {
+        await InitializeAsync();
+
+        return await database.Table<UserBookmark>()
+            .ToListAsync();
+    }
+
+    // Check whether a user has bookmarked an object.
+    public async Task<bool> IsBookmarkedAsync(
+        int userId, int objectId, string objectType)
+    {
+        await InitializeAsync();
+
+        UserBookmark? bookmark = await database.Table<UserBookmark>()
+            .Where(b => b.UserId == userId
+                && b.ObjectId == objectId
+                && b.ObjectType == objectType)
+            .FirstOrDefaultAsync();
+
+        return bookmark != null;
+    }
+
+    // Add a bookmark.
+    public async Task<bool> AddBookmarkAsync(
+        UserAccount user, int objectId, string objectType, string objectName)
+    {
+        await InitializeAsync();
+
+        bool alreadyBookmarked = await IsBookmarkedAsync(
+            user.UserId, objectId, objectType);
+
+        if (alreadyBookmarked)
+            return false;
+
+        await database.InsertAsync(new UserBookmark
+        {
+            UserId = user.UserId,
+            ObjectId = objectId,
+            ObjectType = objectType
+        });
+
+        await SaveActivityLogAsync(
+            user, "Bookmark", objectId, objectType, objectName);
+
+        return true;
+    }
+
+    // Remove a bookmark.
+    public async Task<bool> RemoveBookmarkAsync(
+        UserAccount user, int objectId, string objectType, string objectName)
+    {
+        await InitializeAsync();
+
+        UserBookmark? bookmark = await database.Table<UserBookmark>()
+            .Where(b => b.UserId == user.UserId
+                && b.ObjectId == objectId
+                && b.ObjectType == objectType)
+            .FirstOrDefaultAsync();
+
+        if (bookmark == null)
+            return false;
+
+        await database.DeleteAsync(bookmark);
+
+        await SaveActivityLogAsync(
+            user, "Unbookmark", objectId, objectType, objectName);
+
+        return true;
+    }
+
+    // --------------------------------------------------
+    // ACTIVITY LOGGING
+    // --------------------------------------------------
+
+    // Save an activity record.
+    private async Task SaveActivityLogAsync(
+        UserAccount user,
+        string action,
+        int objectId,
+        string objectType,
+        string objectName)
+    {
+        await database.InsertAsync(new ActivityLog
+        {
+            UserId = user.UserId,
+            Username = user.Username,
+            Action = action,
+            ObjectId = objectId,
+            ObjectType = objectType,
+            ObjectName = objectName,
+            Timestamp = DateTime.UtcNow
+        });
+    }
+
+    // Record an activity from another part of the application.
+    public async Task LogActivityAsync(
+        UserAccount user,
+        string action,
+        int objectId,
+        string objectType,
+        string objectName)
+    {
+        await InitializeAsync();
+
+        await SaveActivityLogAsync(
+            user, action, objectId, objectType, objectName);
+    }
+
+    // Retrieve the activity log.
+    public async Task<List<ActivityLog>> GetActivityLogsAsync()
+    {
+        await InitializeAsync();
+
+        return await database.Table<ActivityLog>()
+            .OrderByDescending(a => a.Timestamp)
+            .ToListAsync();
+    }
+
+    public async Task<Star?> GetStarByIdAsync(int starId)
+    {
+        await InitializeAsync();
+
+        return await database.FindAsync<Star>(starId);
+    }
+
+    public async Task<AstroObject?> GetAstroObjectByIdAsync(int objectId)
+    {
+        await InitializeAsync();
+
+        return await database.FindAsync<AstroObject>(objectId);
+    }
+
 }
 
 [Table("SeedInfo")]

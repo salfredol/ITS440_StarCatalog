@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using CommunityToolkit.Maui;
 
 namespace StarCatalog
 {
@@ -9,7 +10,8 @@ namespace StarCatalog
             var builder = MauiApp.CreateBuilder();
 
             builder
-                .UseMauiApp<App>();
+                    .UseMauiApp<App>()
+                    .UseMauiCommunityToolkit();
 
 #if DEBUG
             builder.Logging.AddDebug();

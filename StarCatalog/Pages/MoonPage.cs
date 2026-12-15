@@ -1,3 +1,4 @@
+
 using Microsoft.Maui.Controls;
 using StarCatalog.Models;
 using StarCatalog.Services;
@@ -6,10 +7,21 @@ namespace StarCatalog.Pages;
 
 public class MoonPage : ContentPage
 {
-    public MoonPage(Moon moon)
+    private readonly Moon moon;
+    private readonly bool allowEditing;
+
+    public MoonPage(Moon selectedMoon, bool allowEditing = false)
     {
+        moon = selectedMoon;
+        this.allowEditing = allowEditing;
+
         Title = moon.Name;
 
+        BuildPage();
+    }
+
+    private void BuildPage()
+    {
         VerticalStackLayout pageLayout = new VerticalStackLayout
         {
             Padding = 16,
@@ -18,7 +30,6 @@ public class MoonPage : ContentPage
 
         pageLayout.Children.Add(PageHelpers.MakeHeading(moon.Name));
 
-        // Display image if one is available.
         pageLayout.Children.Add(new Image
         {
             Source = ImageHelper.GetMoonImage(moon),
@@ -27,7 +38,6 @@ public class MoonPage : ContentPage
             HorizontalOptions = LayoutOptions.Start
         });
 
-        // Display optional attributes.
         if (moon.Mass.HasValue)
         {
             pageLayout.Children.Add(
@@ -40,6 +50,13 @@ public class MoonPage : ContentPage
             pageLayout.Children.Add(
                 PageHelpers.MakeLabel(
                     $"Orbital distance: {moon.OrbitalDistance.Value:0.##} km"));
+        }
+
+        if (moon.RotationPeriod.HasValue)
+        {
+            pageLayout.Children.Add(
+                PageHelpers.MakeLabel(
+                    $"Rotation period: {moon.RotationPeriod.Value:0.##} hours"));
         }
 
         if (moon.SurfaceGravity.HasValue)
@@ -57,9 +74,26 @@ public class MoonPage : ContentPage
 
         pageLayout.Children.Add(PageHelpers.MakeLabel(moon.Details));
 
-        Content = new ScrollView
+        if (allowEditing)
         {
-            Content = pageLayout
-        };
+            Button editButton = PageHelpers.MakeButton("Edit Moon");
+
+            editButton.Clicked += async (sender, e) =>
+            {
+                await Navigation.PushAsync(new EditMoonPage(moon));
+            };
+
+            pageLayout.Children.Add(editButton);
+        }
+
+        Content = new ScrollView { Content = pageLayout };
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        Title = moon.Name;
+        BuildPage();
     }
 }
