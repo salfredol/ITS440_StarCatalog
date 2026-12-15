@@ -82,6 +82,7 @@ public class PlanetPage : ContentPage
         pageLayout.Children.Add(PageHelpers.MakeHeading("Moons"));
         pageLayout.Children.Add(moonsList);
 
+
         if (allowEditing)
         {
             Button editButton = PageHelpers.MakeButton("Edit Planet");
@@ -92,24 +93,31 @@ public class PlanetPage : ContentPage
             };
 
             pageLayout.Children.Add(editButton);
+
+            Button deleteButton = new Button
+            {
+                Text = "Delete Planet",
+                BackgroundColor = Colors.DarkRed,
+                TextColor = Colors.White,
+                Margin = new Thickness(0, 12, 0, 0)
+            };
+
+            deleteButton.Clicked += async (sender, e) =>
+            {
+                if (!await DisplayAlertAsync(
+                    "Delete Planet",
+                    $"Delete '{planet.Name}' and its moons?",
+                    "Delete",
+                    "Cancel"))
+                    return;
+
+                await DatabaseService.Instance.DeletePlanetAsync(planet);
+                await Navigation.PopAsync();
+            };
+
+            pageLayout.Children.Add(deleteButton);
         }
 
-        Button deleteButton = new Button
-        {
-            Text = "Delete Planet",
-            BackgroundColor = Colors.DarkRed,
-            TextColor = Colors.White,
-            Margin = new Thickness(0, 12, 0, 0)
-        };
-        deleteButton.Clicked += async (_, _) =>
-        {
-            if (!await DisplayAlertAsync("Delete Planet", $"Delete '{planet.Name}' and its moons?", "Delete", "Cancel"))
-                return;
-
-            await DatabaseService.Instance.DeletePlanetAsync(planet);
-            await Navigation.PopAsync();
-        };
-        pageLayout.Children.Add(deleteButton);
 
         Content = new ScrollView
         {

@@ -75,6 +75,7 @@ public class MoonPage : ContentPage
 
         pageLayout.Children.Add(PageHelpers.MakeLabel(moon.Details));
 
+
         if (allowEditing)
         {
             Button editButton = PageHelpers.MakeButton("Edit Moon");
@@ -85,32 +86,32 @@ public class MoonPage : ContentPage
             };
 
             pageLayout.Children.Add(editButton);
+
+            Button deleteButton = new Button
+            {
+                Text = "Delete Moon",
+                BackgroundColor = Colors.DarkRed,
+                TextColor = Colors.White,
+                Margin = new Thickness(0, 12, 0, 0)
+            };
+
+            deleteButton.Clicked += async (sender, e) =>
+            {
+                bool confirm = await DisplayAlertAsync(
+                    "Delete Moon",
+                    $"Delete '{moon.Name}'?",
+                    "Delete",
+                    "Cancel");
+
+                if (!confirm)
+                    return;
+
+                await DatabaseService.Instance.DeleteMoonAsync(moon);
+                await Navigation.PopAsync();
+            };
+
+            pageLayout.Children.Add(deleteButton);
         }
-
-        Button deleteButton = new Button
-        {
-            Text = "Delete Moon",
-            BackgroundColor = Colors.DarkRed,
-            TextColor = Colors.White,
-            Margin = new Thickness(0, 12, 0, 0)
-        };
-
-        deleteButton.Clicked += async (sender, e) =>
-        {
-            bool confirm = await DisplayAlertAsync(
-                "Delete Moon",
-                $"Delete '{moon.Name}'?",
-                "Delete",
-                "Cancel");
-
-            if (!confirm)
-                return;
-
-            await DatabaseService.Instance.DeleteMoonAsync(moon);
-            await Navigation.PopAsync();
-        };
-
-        pageLayout.Children.Add(deleteButton);
 
         Content = new ScrollView
         {

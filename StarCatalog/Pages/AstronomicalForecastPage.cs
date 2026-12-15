@@ -1,8 +1,10 @@
+using CommunityToolkit.Maui.Storage;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Storage;
 using StarCatalog.Data;
 using StarCatalog.Models;
 using System.Globalization;
-using Microsoft.Maui.Storage;
+using System.Text;
 
 namespace StarCatalog.Pages;
 
@@ -14,6 +16,14 @@ public class AstronomicalForecastPage : ContentPage
     private readonly Entry longitudeEntry;
     private readonly VerticalStackLayout forecastLayout;
     Image phasesDiagram;
+    private DailyAstronomy? currentDaily;
+    private List<MoonPhaseEvent> currentPhases = new();
+    private List<SeasonEvent> currentSeasons = new();
+    private readonly Button exportButton;
+
+    private double currentLatitude;
+    private double currentLongitude;
+    private DateTime currentDate;
 
     public AstronomicalForecastPage()
     {
@@ -53,6 +63,14 @@ public class AstronomicalForecastPage : ContentPage
             Spacing = 8
         };
 
+        exportButton = new Button
+        {
+            Text = "Export Forecast CSV",
+            IsEnabled = false
+        };
+
+        exportButton.Clicked += ExportButton_Clicked;
+
 
         Content = new ScrollView
         {
@@ -71,6 +89,7 @@ public class AstronomicalForecastPage : ContentPage
                     latitudeEntry,
                     longitudeEntry,
                     loadButton,
+                    exportButton,
                     phasesDiagram,
 
                     new BoxView
@@ -129,6 +148,7 @@ public class AstronomicalForecastPage : ContentPage
 
         try
         {
+            exportButton.IsEnabled = false;
             DateTime today = DateTime.Today;
 
             Task<DailyAstronomy> dailyTask =
@@ -154,6 +174,16 @@ public class AstronomicalForecastPage : ContentPage
 
             List<SeasonEvent> seasons = await seasonsTask;
             seasons.AddRange(await nextYearTask);
+
+            currentDaily = daily;
+            currentPhases = phases;
+            currentSeasons = seasons;
+
+            currentLatitude = latitude;
+            currentLongitude = longitude;
+            currentDate = today;
+
+            exportButton.IsEnabled = true;
 
             forecastLayout.Children.Clear();
 
@@ -279,4 +309,93 @@ public class AstronomicalForecastPage : ContentPage
                     $"{item.Name}: {item.Date.ToString("g")}"));
         }
     }
+
+
+    private async void ExportButton_Clicked(object? sender, EventArgs e)
+    {
+        if (currentDaily == null)
+        {
+            await DisplayAlert("Export Error", "Load a forecast first.", "OK");
+            return;
+        }
+
+        try
+        {
+            StringBuilder csv = new StringBuilder();
+
+            csv.AppendLine("Astronomical Forecast");
+            csv.AppendLine($"Date,{currentDate:d}");
+            csv.AppendLine($"Latitude,{currentLatitude}");
+            csv.AppendLine($"Longitude,{currentLongitude}");
+            csv.AppendLine();
+
+            csv.AppendLine("Current Moon");
+            csv.AppendLine($"Phase,{CsvEscape(currentDaily.MoonPhase)}");
+            csv.AppendLine($"Illumination,{currentDaily.Illumination}%");
+            csv.AppendLine($"Closest Primary Phase,{CsvEscape(currentDaily.ClosestPhase)}");
+            csv.AppendLine();
+
+            csv.AppendLine("Daily Sun Events");
+            csv.AppendLine("Event,Time");
+
+            foreach (DailyEvent item in currentDaily.SunEvents)
+            {
+                csv.AppendLine(
+                    $"{CsvEscape(item.Name)},{CsvEscape(item.Time)}");
+            }
+
+            csv.AppendLine();
+
+            csv.AppendLine("Daily Moon Events");
+            csv.AppendLine("Event,Time");
+
+            foreach (DailyEvent item in currentDaily.MoonEvents)
+            {
+                csv.AppendLine(
+                    $"{CsvEscape(item.Name)},{CsvEscape(item.Time)}");
+            }
+
+            csv.AppendLine();
+
+            csv.AppendLine("Upcoming Moon Phases");
+            csv.AppendLine("Phase,Date");
+
+            foreach (MoonPhaseEvent item in currentPhases)
+            {
+                csv.AppendLine(
+                    $"{CsvEscape(item.Name)},{item.Date:g}");
+            }
+
+            csv.AppendLine();
+
+            csv.AppendLine("Earth's Orbit and Seasons");
+            csv.AppendLine("Event,Date");
+
+            foreach (SeasonEvent item in currentSeasons)
+            {
+                csv.AppendLine(
+                    $"{CsvEscape(item.Name)},{item.Date:g}");
+            }
+
+            byte[] fileBytes = Encoding.UTF8.GetBytes(csv.ToString());
+
+            using MemoryStream stream = new MemoryStream(fileBytes);
+
+            await FileSaver.Default.SaveAsync(
+                $"AstronomicalForecast_{currentDate:yyyy-MM-dd}.csv",
+                stream);
+
+            await DisplayAlert("Export Complete", "Forecast CSV exported.", "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Export Error", ex.Message, "OK");
+        }
+    }
+
+    private string CsvEscape(string value)
+    {
+        return "\"" + value.Replace("\"", "\"\"") + "\"";
+    }
+
 }

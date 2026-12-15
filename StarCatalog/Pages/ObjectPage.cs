@@ -1,4 +1,3 @@
-
 using Microsoft.Maui.Controls;
 using StarCatalog.Data;
 using StarCatalog.Models;
@@ -47,6 +46,7 @@ public class ObjectPage : ContentPage
 
         layout.Children.Add(PageHelpers.MakeLabel(astroObject.Details));
 
+
         if (allowEditing)
         {
             Button editButton = PageHelpers.MakeButton("Edit Object");
@@ -58,19 +58,20 @@ public class ObjectPage : ContentPage
             };
 
             layout.Children.Add(editButton);
+
+            Button deleteButton = new Button
+            {
+                Text = "Delete Object",
+                BackgroundColor = Colors.DarkRed,
+                TextColor = Colors.White,
+                HorizontalOptions = LayoutOptions.Start,
+                Margin = new Thickness(0, 12, 0, 0)
+            };
+
+            deleteButton.Clicked += DeleteButton_Clicked;
+            layout.Children.Add(deleteButton);
         }
 
-        Button deleteButton = new Button
-        {
-            Text = "Delete Object",
-            BackgroundColor = Colors.DarkRed,
-            TextColor = Colors.White,
-            HorizontalOptions = LayoutOptions.Start,
-            Margin = new Thickness(0, 12, 0, 0)
-        };
-
-        deleteButton.Clicked += DeleteButton_Clicked;
-        layout.Children.Add(deleteButton);
 
         Content = new ScrollView
         {

@@ -55,6 +55,7 @@ public class StarPage : ContentPage
         layout.Children.Add(PageHelpers.MakeHeading("Orbiting planets"));
         layout.Children.Add(planetsList);
 
+
         if (allowEditing)
         {
             Button editButton = PageHelpers.MakeButton("Edit Star");
@@ -65,19 +66,20 @@ public class StarPage : ContentPage
             };
 
             layout.Children.Add(editButton);
+
+            Button deleteButton = new Button
+            {
+                Text = "Delete Star",
+                BackgroundColor = Colors.DarkRed,
+                TextColor = Colors.White,
+                HorizontalOptions = LayoutOptions.Start,
+                Margin = new Thickness(0, 12, 0, 0)
+            };
+
+            deleteButton.Clicked += DeleteButton_Clicked;
+            layout.Children.Add(deleteButton);
         }
 
-        Button deleteButton = new Button
-        {
-            Text = "Delete Star",
-            BackgroundColor = Colors.DarkRed,
-            TextColor = Colors.White,
-            HorizontalOptions = LayoutOptions.Start,
-            Margin = new Thickness(0, 12, 0, 0)
-        };
-
-        deleteButton.Clicked += DeleteButton_Clicked;
-        layout.Children.Add(deleteButton);
 
         Content = new ScrollView
         {
