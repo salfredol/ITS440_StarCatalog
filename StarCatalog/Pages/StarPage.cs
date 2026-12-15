@@ -33,7 +33,8 @@ public class StarPage : ContentPage
                     {
                         Source = ImageHelper.GetStarImage(star),
                         HeightRequest = 220,
-                        Aspect = Aspect.AspectFit
+                        Aspect = Aspect.AspectFit,
+                        HorizontalOptions = LayoutOptions.Start
                     },
 
                     PageHelpers.MakeLabel($"Distance from Earth: {star.DistanceLy:0.##} light-years"),

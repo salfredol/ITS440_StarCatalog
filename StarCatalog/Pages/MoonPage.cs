@@ -1,4 +1,3 @@
-
 using Microsoft.Maui.Controls;
 using StarCatalog.Models;
 using StarCatalog.Services;
@@ -24,7 +23,8 @@ public class MoonPage : ContentPage
         {
             Source = ImageHelper.GetMoonImage(moon),
             HeightRequest = 220,
-            Aspect = Aspect.AspectFit
+            Aspect = Aspect.AspectFit,
+            HorizontalOptions = LayoutOptions.Start
         });
 
         // Display optional attributes.

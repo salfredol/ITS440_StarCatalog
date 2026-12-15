@@ -1,7 +1,6 @@
 using Microsoft.Maui.Controls;
 using StarCatalog.Data;
 using StarCatalog.Models;
-using StarCatalog.Data;
 using System.Globalization;
 using Microsoft.Maui.Storage;
 
@@ -14,6 +13,7 @@ public class AstronomicalForecastPage : ContentPage
     private readonly Entry latitudeEntry;
     private readonly Entry longitudeEntry;
     private readonly VerticalStackLayout forecastLayout;
+    Image phasesDiagram;
 
     public AstronomicalForecastPage()
     {
@@ -31,6 +31,14 @@ public class AstronomicalForecastPage : ContentPage
             Placeholder = "Longitude",
             Keyboard = Keyboard.Numeric,
             Text = Preferences.Get("ForecastLongitude", "")
+        };
+
+        phasesDiagram = new Image
+        { 
+            Source = "phases_diagram.jpg",
+            HeightRequest = 400,
+            Aspect = Aspect.AspectFit,
+            HorizontalOptions = LayoutOptions.Start
         };
 
         Button loadButton = new Button
@@ -62,8 +70,8 @@ public class AstronomicalForecastPage : ContentPage
 
                     latitudeEntry,
                     longitudeEntry,
-
                     loadButton,
+                    phasesDiagram,
 
                     new BoxView
                     {
@@ -172,10 +180,22 @@ public class AstronomicalForecastPage : ContentPage
         }
     }
 
+
     private void DisplayMoonInformation(DailyAstronomy daily)
     {
         forecastLayout.Children.Add(
             PageHelpers.MakeHeading("Current Moon"));
+
+        Image moonImage = new Image
+        {
+            Source = GetMoonPhaseImage(daily.MoonPhase),
+            WidthRequest = 150,
+            HeightRequest = 150,
+            Aspect = Aspect.AspectFit,
+            HorizontalOptions = LayoutOptions.Start
+        };
+
+        forecastLayout.Children.Add(moonImage);
 
         forecastLayout.Children.Add(
             PageHelpers.MakeLabel("Phase: " + daily.MoonPhase));
@@ -188,6 +208,32 @@ public class AstronomicalForecastPage : ContentPage
             PageHelpers.MakeLabel(
                 "Closest primary phase: " + daily.ClosestPhase));
     }
+
+    private ImageSource GetMoonPhaseImage(string phase)
+    {
+        string filename = phase.Trim().ToLower()
+            .Replace(" ", "_") + ".png";
+
+        string[] validPhases =
+        {
+        "full_moon.png",
+        "last_quarter.png",
+        "new_moon.png",
+        "waning_crescent.png",
+        "waning_gibbous.png",
+        "waxing_crescent.png",
+        "waxing_gibbous.png",
+        "first_quarter.png"
+    };
+
+        if (!validPhases.Contains(filename))
+        {
+            return ImageSource.FromFile("notfound.jpg");
+        }
+
+        return ImageSource.FromFile("moonphases/" + filename);
+    }
+
 
     private void DisplayDailyEvents(
         string heading, List<DailyEvent> events)

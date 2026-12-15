@@ -31,7 +31,8 @@ public class PlanetPage : ContentPage
         {
             Source = ImageHelper.GetPlanetImage(planet),
             HeightRequest = 220,
-            Aspect = Aspect.AspectFit
+            Aspect = Aspect.AspectFit,
+            HorizontalOptions = LayoutOptions.Start
         });
 
         pageLayout.Children.Add(PageHelpers.MakeLabel("Type: " + planet.Type));

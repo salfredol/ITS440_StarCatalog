@@ -21,7 +21,8 @@ public class ObjectPage : ContentPage
                 {
                     Source = ImageHelper.GetAstroObjectImage(astroObject),
                     HeightRequest = 220,
-                    Aspect = Aspect.AspectFit
+                    Aspect = Aspect.AspectFit,
+                    HorizontalOptions = LayoutOptions.Start
                 },
                 PageHelpers.MakeLabel("Category: " + astroObject.Category),
                 PageHelpers.MakeLabel($"Distance: {astroObject.DistanceLy:0.##} light-years"),

@@ -9,7 +9,7 @@ public class DatabaseService
 
     private readonly SQLiteAsyncConnection database;
 
-    private const int SeedVersion = 2;
+    private const int SeedVersion = 5;
 
     public DatabaseService()
     {
@@ -511,7 +511,8 @@ public class DatabaseService
             Mass = 0.055,
             Atmosphere = "Extremely thin exosphere.",
             NumberOfMoons = 0,
-            Details = "The smallest planet in the Solar System."
+            Details = "The smallest planet in the Solar System.",
+            ImageName = "mercury.jpg"
         });
 
         await SavePlanetAsync(sun, new Planet
@@ -522,7 +523,8 @@ public class DatabaseService
             Mass = 0.815,
             Atmosphere = "Very dense carbon dioxide atmosphere.",
             NumberOfMoons = 0,
-            Details = "A terrestrial planet with an extremely hot surface."
+            Details = "A terrestrial planet with an extremely hot surface.",
+            ImageName = "venus.jpg"
         });
 
         await SavePlanetAsync(sun, new Planet
@@ -545,7 +547,8 @@ public class DatabaseService
             Mass = 0.107,
             Atmosphere = "Thin carbon dioxide atmosphere.",
             NumberOfMoons = 2,
-            Details = "The fourth planet from the Sun."
+            Details = "The fourth planet from the Sun.",
+            ImageName = "mars.jpg"
         });
 
         await SavePlanetAsync(sun, new Planet
@@ -555,7 +558,8 @@ public class DatabaseService
             DistanceFromStarAU = 5.20,
             Mass = 317.8,
             Atmosphere = "Primarily hydrogen and helium.",
-            Details = "The largest planet in the Solar System."
+            Details = "The largest planet in the Solar System.",
+            ImageName = "jupiter.jpg"
         });
 
         await SavePlanetAsync(sun, new Planet
@@ -565,7 +569,8 @@ public class DatabaseService
             DistanceFromStarAU = 9.58,
             Mass = 95.2,
             Atmosphere = "Primarily hydrogen and helium.",
-            Details = "A gas giant known for its prominent ring system."
+            Details = "A gas giant known for its prominent ring system.",
+            ImageName = "saturn.jpg"
         });
 
         await SavePlanetAsync(sun, new Planet
@@ -575,7 +580,8 @@ public class DatabaseService
             DistanceFromStarAU = 19.2,
             Mass = 14.5,
             Atmosphere = "Hydrogen, helium, and methane.",
-            Details = "An ice giant with an extreme axial tilt."
+            Details = "An ice giant with an extreme axial tilt.",
+            ImageName = "uranus.jpg"
         });
 
         await SavePlanetAsync(sun, new Planet
@@ -585,8 +591,22 @@ public class DatabaseService
             DistanceFromStarAU = 30.1,
             Mass = 17.1,
             Atmosphere = "Hydrogen, helium, and methane.",
-            Details = "The outermost recognized planet in the Solar System."
+            Details = "The outermost recognized planet in the Solar System.",
+            ImageName = "neptune.jpg"
         });
+
+        await SavePlanetAsync(sun, new Planet
+        {
+            Name = "Pluto",
+            Type = "Dwarf Planet",
+            DistanceFromStarAU = 39.5,
+            Mass = 0.0022,
+            Atmosphere = "Mostly nitrogen, with small amounts of methane, carbon monoxide, and hydrocarbons.",
+            Details = "No longer designated a planet by NASA, rather a dwarf planet. " +
+                      "Has a feature on its surface that resembles a heart.",
+            ImageName = "pluto.jpg"
+        });
+
 
         // --------------------------------------------------
         // CONFIRMED EXOPLANETS
@@ -1026,7 +1046,7 @@ public class DatabaseService
         });
 
         // --------------------------------------------------
-        // EXISTING MOONS
+        // EXISTING UNIQUE MOONS
         // Mass is measured in Earth's Moon masses.
         // Orbital distance is measured in kilometers.
         // --------------------------------------------------
@@ -1065,7 +1085,8 @@ public class DatabaseService
             Mass = 0.000000017,
             OrbitalDistance = 9376,
             SurfaceGravity = 0.0057,
-            Details = "The larger and closer moon of Mars."
+            Details = "The larger and closer moon of Mars.",
+            ImageName = "phobos.jpg"
         });
 
         await SaveMoonAsync(new Moon
@@ -1075,7 +1096,8 @@ public class DatabaseService
             Mass = 0.000000002,
             OrbitalDistance = 23463,
             SurfaceGravity = 0.003,
-            Details = "The smaller and more distant moon of Mars."
+            Details = "The smaller and more distant moon of Mars.",
+            ImageName = "deimos.jpg"
         });
 
         await SaveMoonAsync(new Moon
@@ -1085,7 +1107,8 @@ public class DatabaseService
             Mass = 1.21,
             OrbitalDistance = 421700,
             SurfaceGravity = 1.80,
-            Details = "A volcanically active moon of Jupiter."
+            Details = "A volcanically active moon of Jupiter.",
+            ImageName = "io.jpg"
         });
 
         await SaveMoonAsync(new Moon
@@ -1095,7 +1118,8 @@ public class DatabaseService
             Mass = 0.008,
             OrbitalDistance = 671100,
             SurfaceGravity = 1.31,
-            Details = "An icy moon of Jupiter with a subsurface ocean."
+            Details = "An icy moon of Jupiter with a subsurface ocean.",
+            ImageName = "europa.jpg"
         });
 
         await SaveMoonAsync(new Moon
@@ -1105,7 +1129,8 @@ public class DatabaseService
             Mass = 2.02,
             OrbitalDistance = 1070400,
             SurfaceGravity = 1.43,
-            Details = "The largest moon in the Solar System."
+            Details = "The largest moon in the Solar System.",
+            ImageName = "ganymede.jpg"
         });
 
         await SaveMoonAsync(new Moon
@@ -1115,7 +1140,8 @@ public class DatabaseService
             Mass = 1.46,
             OrbitalDistance = 1882700,
             SurfaceGravity = 1.24,
-            Details = "An ancient, heavily cratered moon of Jupiter."
+            Details = "An ancient, heavily cratered moon of Jupiter.",
+            ImageName = "callisto.jpg"
         });
 
         await SaveMoonAsync(new Moon
@@ -1126,7 +1152,8 @@ public class DatabaseService
             OrbitalDistance = 1221870,
             SurfaceGravity = 1.35,
             Atmosphere = "Dense nitrogen atmosphere with methane.",
-            Details = "A large moon of Saturn with lakes and rivers of liquid hydrocarbons."
+            Details = "A large moon of Saturn with lakes and rivers of liquid hydrocarbons.",
+            ImageName = "titan.jpg"
         });
 
         await SaveMoonAsync(new Moon
@@ -1136,7 +1163,8 @@ public class DatabaseService
             Mass = 0.00018,
             OrbitalDistance = 237948,
             SurfaceGravity = 0.113,
-            Details = "An icy moon of Saturn known for water-rich plumes."
+            Details = "An icy moon of Saturn known for water-rich plumes.",
+            ImageName = "enceladus.jpg"
         });
 
         // --------------------------------------------------
@@ -1157,7 +1185,8 @@ public class DatabaseService
             Name = "M87*",
             Category = "Supermassive black hole",
             DistanceLy = 53000000,
-            Details = "The supermassive black hole at the center of galaxy Messier 87."
+            Details = "The supermassive black hole at the center of galaxy Messier 87.",
+            ImageName = "black_hole.jpg"
         });
 
         await SaveAstroObjectAsync(new AstroObject
@@ -1277,6 +1306,10 @@ public class DatabaseService
         }
 
         return stars.OrderBy(s => s.Name).ToList();
+    }
+    public async Task<List<Constellation>> GetAllConstellationsAsync()
+    {
+        return await database.Table<Constellation>().ToListAsync();
     }
 
     public async Task<List<CatalogItem>> GetCatalogItemsAsync()
