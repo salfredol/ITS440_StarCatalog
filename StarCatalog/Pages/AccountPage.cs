@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using Microsoft.Maui.Controls;
 using StarCatalog.Data;
 using StarCatalog.Models;
@@ -11,6 +10,9 @@ namespace StarCatalog.Pages
     {
         private readonly Label profileLabel;
         private readonly Entry newPasswordEntry;
+        private readonly Button deleteAccountButton;
+        private readonly BoxView usersDivider;
+        private readonly Label usersHeading;
         private readonly VerticalStackLayout usersListLayout;
 
         public AccountPage()
@@ -37,7 +39,7 @@ namespace StarCatalog.Pages
             };
             logoutButton.Clicked += LogoutButton_Clicked;
 
-            Button deleteAccountButton = new Button
+            deleteAccountButton = new Button
             {
                 Text = "Delete My Account",
                 BackgroundColor = Colors.DarkRed,
@@ -45,7 +47,22 @@ namespace StarCatalog.Pages
             };
             deleteAccountButton.Clicked += DeleteAccountButton_Clicked;
 
-            usersListLayout = new VerticalStackLayout { Spacing = 6 };
+            usersDivider = new BoxView
+            {
+                HeightRequest = 1,
+                BackgroundColor = Colors.Gray,
+                Margin = new Thickness(0, 8),
+                IsVisible = false
+            };
+
+            usersHeading = PageHelpers.MakeHeading("Registered SQLite Users");
+            usersHeading.IsVisible = false;
+
+            usersListLayout = new VerticalStackLayout
+            {
+                Spacing = 6,
+                IsVisible = false
+            };
 
             Content = new ScrollView
             {
@@ -54,19 +71,19 @@ namespace StarCatalog.Pages
                     Padding = 16,
                     Spacing = 12,
                     Children =
-                {
-                    PageHelpers.MakeHeading("User Profile"),
-                    profileLabel,
-                    PageHelpers.MakeHeading("Change Password"),
-                    newPasswordEntry,
-                    updatePasswordButton,
-                    PageHelpers.MakeHeading("Session & Account"),
-                    logoutButton,
-                    deleteAccountButton,
-                    new BoxView { HeightRequest = 1, BackgroundColor = Colors.Gray, Margin = new Thickness(0, 8) },
-                    PageHelpers.MakeHeading("Registered SQLite Users"),
-                    usersListLayout
-                }
+                    {
+                        PageHelpers.MakeHeading("User Profile"),
+                        profileLabel,
+                        PageHelpers.MakeHeading("Change Password"),
+                        newPasswordEntry,
+                        updatePasswordButton,
+                        PageHelpers.MakeHeading("Session & Account"),
+                        logoutButton,
+                        deleteAccountButton,
+                        usersDivider,
+                        usersHeading,
+                        usersListLayout
+                    }
                 }
             };
         }
@@ -76,22 +93,46 @@ namespace StarCatalog.Pages
             base.OnAppearing();
 
             UserAccount? current = App.CurrentUser;
+            bool isAdmin = current?.IsAdmin == true;
+            bool isPermanentAdmin = current != null &&
+                current.Username.Equals("admin", StringComparison.OrdinalIgnoreCase);
+
             profileLabel.Text = current != null
-                ? $"Logged in as: {current.DisplayName} (@{current.Username}) | ID #{current.UserId}"
+                ? $"Logged in as: {current.DisplayName} (@{current.Username}) | ID #{current.UserId}" +
+                  (isAdmin ? " [Admin]" : "")
                 : "Not signed in.";
 
-            await RefreshUsersListAsync();
+            // Hide Delete button for the permanent 'admin' account
+            deleteAccountButton.IsVisible = current != null && !isPermanentAdmin;
+
+            // Only show the registered SQLite users list to administrators
+            usersDivider.IsVisible = isAdmin;
+            usersHeading.IsVisible = isAdmin;
+            usersListLayout.IsVisible = isAdmin;
+
+            if (isAdmin)
+            {
+                await RefreshUsersListAsync();
+            }
+            else
+            {
+                usersListLayout.Children.Clear();
+            }
         }
 
         private async Task RefreshUsersListAsync()
         {
+            if (App.CurrentUser?.IsAdmin != true)
+                return;
+
             List<UserAccount> users = await DatabaseService.Instance.GetAllUsersAsync();
             usersListLayout.Children.Clear();
 
             foreach (UserAccount user in users)
             {
+                string roleTag = user.IsAdmin ? " [Admin]" : "";
                 usersListLayout.Children.Add(
-                    PageHelpers.MakeLabel($"• {user.DisplayName} (@{user.Username})"));
+                    PageHelpers.MakeLabel($"• {user.DisplayName} (@{user.Username}){roleTag}"));
             }
         }
 
