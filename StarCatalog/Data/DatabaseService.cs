@@ -1497,12 +1497,35 @@ public class DatabaseService
     }
 
     //Delete User
-    public async Task DeleteUserAsync(int userId)
+    public async Task<bool> DeleteUserAsync(int userId)
     {
         await InitializeAsync();
-        await database.DeleteAsync<UserAccount>(userId);
-    }
 
+        UserAccount? user = await database.Table<UserAccount>()
+            .Where(u => u.UserId == userId)
+            .FirstOrDefaultAsync();
+
+        if (user == null)
+            return false;
+
+        // Prevent deleting the permanent admin account
+        if (user.Username.Equals("admin", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        // Prevent deleting the last remaining administrator
+        if (user.IsAdmin)
+        {
+            int adminCount = await database.Table<UserAccount>()
+                .Where(u => u.IsAdmin)
+                .CountAsync();
+
+            if (adminCount <= 1)
+                return false;
+        }
+
+        await database.DeleteAsync<UserAccount>(userId);
+        return true;
+    }
     //================================================================
     //                         DELETE OPERATIONS 
     //================================================================

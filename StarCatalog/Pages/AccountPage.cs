@@ -125,6 +125,15 @@ namespace StarCatalog.Pages
             if (App.CurrentUser == null)
                 return;
 
+            if (App.CurrentUser.Username.Equals("admin", StringComparison.OrdinalIgnoreCase))
+            {
+                await DisplayAlertAsync(
+                    "Action Blocked",
+                    "The permanent 'admin' account cannot be deleted.",
+                    "OK");
+                return;
+            }
+
             bool confirm = await DisplayAlertAsync(
                 "Delete Account",
                 $"Permanently delete user '{App.CurrentUser.Username}' from SQLite?",
@@ -134,7 +143,16 @@ namespace StarCatalog.Pages
             if (!confirm)
                 return;
 
-            await DatabaseService.Instance.DeleteUserAsync(App.CurrentUser.UserId);
+            bool deleted = await DatabaseService.Instance.DeleteUserAsync(App.CurrentUser.UserId);
+            if (!deleted)
+            {
+                await DisplayAlertAsync(
+                    "Action Blocked",
+                    "Cannot delete the last remaining administrator account.",
+                    "OK");
+                return;
+            }
+
             App.CurrentUser = null;
             Application.Current!.MainPage = new LoginPage();
         }
